@@ -8,7 +8,10 @@ import type { Task, TaskPriority } from '@/types';
 export function getDeadlineTimestamp(task: Pick<Task, 'deadline_date' | 'deadline_time'>): number | null {
   if (!task.deadline_date) return null;
   const time = task.deadline_time ?? '23:59';
-  const iso = `${task.deadline_date}T${time}:00`;
+  // Postgres returns `time` columns as "HH:MM:SS", but form inputs give "HH:MM" —
+  // only pad with seconds when they're not already present.
+  const normalizedTime = time.split(':').length === 2 ? `${time}:00` : time;
+  const iso = `${task.deadline_date}T${normalizedTime}`;
   const ts = new Date(iso).getTime();
   return Number.isNaN(ts) ? null : ts;
 }
